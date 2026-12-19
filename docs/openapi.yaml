@@ -1,0 +1,212 @@
+openapi: 3.1.0
+info:
+  title: ScreenGuardian Platform API
+  version: 2.0.0
+  description: REST & real-time SSE enforcement API for screen-time goal tracking, extreme-usage app closing, anti-tamper protection, and accountability guardian workflows.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Development Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT-HMAC
+    deviceAuth:
+      type: apiKey
+      in: header
+      name: X-Device-Token
+paths:
+  /health:
+    get:
+      summary: Service health, database status, SSE clients, and uptime
+      responses:
+        '200': { description: Healthy }
+  /auth/register:
+    post:
+      summary: Create a user account and initialize default policy & tracked apps
+      responses:
+        '201': { description: Account created with access token }
+  /auth/login:
+    post:
+      summary: Authenticate user and receive access token
+      responses:
+        '200': { description: Authenticated }
+  /auth/me:
+    get:
+      summary: Current user profile and summary stats
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Profile payload }
+  /dashboard/overview:
+    get:
+      summary: Aggregated live dashboard snapshot (policy, apps, devices, lockouts, focus, guardians, analytics, audit head)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Dashboard snapshot }
+  /policies:
+    get:
+      summary: Fetch active global policy, schedules, and pending strict-mode downgrade requests
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Policy details }
+    put:
+      summary: Update global screen-time policy (strict downgrades are queued behind cooldown)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated or queued pending cooldown }
+  /policies/pending/{id}/cancel:
+    post:
+      summary: Cancel a pending strict-mode downgrade request
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Cancelled }
+  /apps:
+    get:
+      summary: List tracked apps, categories, quotas, and today's usage
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: App list }
+    post:
+      summary: Register a new tracked app rule
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: App created }
+  /apps/{id}:
+    patch:
+      summary: Update app quota, strictBlock, whitelist, or category
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: App updated }
+    delete:
+      summary: Delete a tracked app rule
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: App deleted }
+  /schedules:
+    get:
+      summary: List Bedtime, Work, Exam, and Weekend schedules
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Schedules }
+    post:
+      summary: Create a downtime or focus schedule
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Schedule created }
+  /devices/pair/code:
+    post:
+      summary: Generate a one-time 6-digit device pairing code
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Pairing code }
+  /devices/pair/complete:
+    post:
+      summary: Exchange pairing code for a signed device token and HMAC secret
+      responses:
+        '200': { description: Paired device credentials }
+  /devices:
+    get:
+      summary: List all paired devices and live heartbeat health
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Device list }
+  /devices/{id}/command:
+    post:
+      summary: Send remote real-time command (FORCE_CLOSE, LOCK_DEVICE, SYNC_POLICY, UNLOCK_TEMP) over SSE
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Command dispatched }
+  /telemetry/event:
+    post:
+      summary: Ingest usage telemetry and immediately receive an enforcement decision
+      security: [{ bearerAuth: [] }, { deviceAuth: [] }]
+      responses:
+        '200': { description: Enforcement decision }
+  /lockouts/challenge:
+    post:
+      summary: Request a server-signed friction challenge (math, phrase, breathing, sequence)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Challenge payload }
+  /lockouts/unlock:
+    post:
+      summary: Verify challenge completion or consume Emergency SOS pass to unlock temporarily
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Unlocked with temporary snooze window }
+  /lockouts/trigger:
+    post:
+      summary: Manually or remotely trigger a strict lockout on active account/device
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lockout active }
+  /focus/sessions/start:
+    post:
+      summary: Start a Deep Work / Pomodoro / Exam Mode focus session
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Focus session started }
+  /focus/sessions/{id}/complete:
+    post:
+      summary: Complete or cancel a focus session and award streak XP
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Session finalized }
+  /guardians:
+    get:
+      summary: List accountability guardians and webhook delivery stats
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Guardian list }
+    post:
+      summary: Invite/register an accountability guardian with optional webhook URL
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Guardian added }
+  /guardians/requests:
+    get:
+      summary: List pending and historical unlock approval requests
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Approval requests }
+    post:
+      summary: Request guardian approval to unlock or extend screen time
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Request submitted }
+  /guardians/requests/{id}/decide:
+    post:
+      summary: Approve or deny a pending unlock request
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Decision recorded and broadcast }
+  /analytics/summary:
+    get:
+      summary: Daily/weekly rollups, 24h addiction heatmap, category split, XP/streak
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Analytics payload }
+  /analytics/export:
+    get:
+      summary: Export full usage and policy data as JSON or CSV
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Exported data }
+  /audit:
+    get:
+      summary: Paginated append-only tamper-evident audit events
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Audit entries }
+  /audit/verify:
+    get:
+      summary: Recompute and verify SHA-256 hash chain integrity across the entire audit log
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Chain integrity result }
+  /events/stream:
+    get:
+      summary: Real-time Server-Sent Events stream for live commands, lockouts, and telemetry
+      responses:
+        '200': { description: text/event-stream }

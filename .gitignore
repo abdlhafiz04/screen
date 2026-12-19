@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.local
+*.log
+.DS_Store
+apps/android-agent/.gradle/
+apps/android-agent/build/
+apps/android-agent/app/build/
+apps/android-agent/local.properties
+apps/ios-agent/.build/
+apps/ios-agent/DerivedData/

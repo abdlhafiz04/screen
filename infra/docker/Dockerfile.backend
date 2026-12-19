@@ -1,0 +1,19 @@
+FROM node:24-alpine
+
+WORKDIR /app
+COPY package.json ./
+COPY packages/shared-core ./packages/shared-core
+COPY services/backend-api ./services/backend-api
+
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=4000
+ENV DB_PATH=/data/screenguardian.sqlite
+
+VOLUME ["/data"]
+EXPOSE 4000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:4000/api/v1/health || exit 1
+
+CMD ["node", "services/backend-api/src/server.js"]

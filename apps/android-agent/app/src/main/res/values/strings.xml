@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScreenGuardian Agent</string>
+    <string name="accessibility_service_description">Monitors active apps and scroll velocity in real time to automatically close distracting apps when your screen-time goals or extreme-usage limits are exceeded, and protects enforcement settings while Strict Mode is active.</string>
+</resources>

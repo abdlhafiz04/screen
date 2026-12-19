@@ -1,0 +1,23 @@
+name: ScreenGuardian Platform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run Policy Engine & Backend API Tests
+        run: npm test
+      - name: Run Desktop Watcher Dry-Run
+        run: npm run dev:desktop
+      - name: Build Web Command Center
+        run: |
+          npm --prefix apps/web-dashboard install
+          npm run build:web

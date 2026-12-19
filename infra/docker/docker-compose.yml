@@ -1,0 +1,34 @@
+services:
+  backend-api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.backend
+    container_name: sg-backend-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      DB_PATH: /data/screenguardian.sqlite
+      TOKEN_SECRET: ${TOKEN_SECRET:-replace-with-64-char-random-secret}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-replace-with-webhook-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - sg_sqlite_data:/data
+    expose:
+      - "4000"
+
+  web-dashboard:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.web
+    container_name: sg-web-dashboard
+    restart: unless-stopped
+    depends_on:
+      - backend-api
+    ports:
+      - "80:80"
+
+volumes:
+  sg_sqlite_data:
